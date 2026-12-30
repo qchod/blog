@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+CREATE TABLE post_comment (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    post_id    INT NOT NULL,
+    nickname   VARCHAR(100) NOT NULL,
+    password   VARCHAR(255),
+    content    TEXT NOT NULL,
+    is_admin   BOOLEAN NOT NULL DEFAULT FALSE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE post_comment ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE post_comment ADD COLUMN deleted_at DATETIME;
+-->
+
+<mapper namespace="click.bcyeon.back01.restapi.post.mapper.PostCommentMapper">
+
+    <select id="selectCommentsByPostId" resultType="click.bcyeon.back01.restapi.post.dto.PostCommentDto">
+        SELECT id, post_id, nickname, content, is_admin, created_at
+        FROM post_comment
+        WHERE post_id = #{postId} AND is_deleted = FALSE
+        ORDER BY created_at ASC
+    </select>
+
+    <insert id="insertComment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO post_comment (post_id, nickname, password, content, is_admin)
+        VALUES (#{postId}, #{nickname}, #{password}, #{content}, #{isAdmin})
+    </insert>
+
+    <select id="selectCommentById" resultType="click.bcyeon.back01.restapi.post.dto.PostCommentDto">
+        SELECT id, post_id, nickname, password, content, is_admin, created_at
+        FROM post_comment
+        WHERE id = #{id}
+    </select>
+
+    <update id="deleteComment">
+        UPDATE post_comment SET is_deleted = TRUE, deleted_at = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

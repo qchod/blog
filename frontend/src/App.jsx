@@ -37,7 +37,7 @@ function App() {
 
                         <Route path='/post' element={<PostList isAdmin={isAdmin} />}/>
                         <Route path='/post/write' element={<Post/>}/>
-                        <Route path='/post/:id' element={<PostDetail/>}/>
+                        <Route path='/post/:id' element={<PostDetail isAdmin={isAdmin} />}/>
                         <Route path='/board' element={<Board isAdmin={isAdmin} />}/>
                     </Routes>
                 </div>

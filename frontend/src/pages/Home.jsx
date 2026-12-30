@@ -1,9 +1,10 @@
+import './Home.css';
+
 const Home = () => {
     return (
-        <div className="pt-5">
-            Home
+        <div className="home-container">
         </div>
-    )
-}
+    );
+};
 
 export default Home;
