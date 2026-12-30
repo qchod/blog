@@ -82,10 +82,10 @@ export default function PostDetail({ isAdmin }) {
         }
     };
 
-    const handleCommentDelete = async (commentId, password, isAdminComment) => {
+    const handleCommentDelete = async (commentId, password) => {
         if (!window.confirm('This action cannot be undone. Do you want to proceed?')) return;
         try {
-            await deletePostComment(id, { id: commentId, password, isAdmin: isAdminComment });
+            await deletePostComment(id, { id: commentId, password });
             setComments(await getPostComments(id));
         } catch (e) {
             if (e.response?.status === 403) {

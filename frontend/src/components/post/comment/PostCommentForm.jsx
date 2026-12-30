@@ -13,7 +13,8 @@ const PostCommentForm = ({ onSubmit, isAdmin }) => {
         if (!currentNickname) { alert('Please enter your nickname.'); return; }
         if (!isAdmin && !currentPassword) { alert('Please enter your password.'); return; }
         if (!content) { alert('Please enter the content.'); return; }
-        onSubmit({ nickname: currentNickname, password: currentPassword, content, isAdmin });
+        // 관리자 여부는 서버가 로그인 세션으로 판단
+        onSubmit({ nickname: currentNickname, password: currentPassword, content });
         if (!isAdmin) { setNickname(''); setPassword(''); }
         setContent('');
     };

@@ -7,7 +7,7 @@ const PostCommentItem = ({ item, onDelete, isAdmin }) => {
     const [inputPassword, setInputPassword] = useState('');
 
     const handleDelete = () => {
-        onDelete(item.id, inputPassword, item.isAdmin);
+        onDelete(item.id, inputPassword);
         setInputPassword('');
         setShowDeleteInput(false);
     };
@@ -26,7 +26,7 @@ const PostCommentItem = ({ item, onDelete, isAdmin }) => {
                         <span className="admin-icon"><i className="bi bi-check" /></span>
                         {isAdmin && (
                             <span className="delete-icon" style={{ marginLeft: 'auto' }}
-                                onClick={() => onDelete(item.id, '', true)}>
+                                onClick={() => onDelete(item.id, '')}>
                                 <i className="bi bi-x" />
                             </span>
                         )}

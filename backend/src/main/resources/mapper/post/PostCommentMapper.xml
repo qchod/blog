@@ -34,7 +34,7 @@ ALTER TABLE post_comment ADD COLUMN deleted_at DATETIME;
     <select id="selectCommentById" resultType="click.bcyeon.back01.restapi.post.dto.PostCommentDto">
         SELECT id, post_id, nickname, password, content, is_admin, created_at
         FROM post_comment
-        WHERE id = #{id}
+        WHERE id = #{id} AND is_deleted = FALSE
     </select>
 
     <update id="deleteComment">

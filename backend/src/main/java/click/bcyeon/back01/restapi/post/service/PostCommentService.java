@@ -17,14 +17,20 @@ public class PostCommentService {
         return postCommentMapper.selectCommentsByPostId(postId);
     }
 
+    /** 삭제되지 않은 댓글 1건 (비밀번호 포함, 내부 검증용) */
+    public PostCommentDto getComment(long id) {
+        return postCommentMapper.selectCommentById(id);
+    }
+
     public PostCommentDto addComment(PostCommentDto dto) {
         postCommentMapper.insertComment(dto);
         return dto;
     }
 
-    public boolean isPasswordValid(long id, String password) {
-        PostCommentDto comment = postCommentMapper.selectCommentById(id);
-        return comment != null && password != null && password.equals(comment.getPassword());
+    public boolean isPasswordValid(PostCommentDto comment, String password) {
+        return comment != null
+                && password != null && !password.isEmpty()
+                && password.equals(comment.getPassword());
     }
 
     public void deleteComment(long id) {
