@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -36,7 +37,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // 게시글 작성/업로드/삭제는 관리자 전용
+                        .requestMatchers(HttpMethod.POST, "/api/post/save", "/api/post/upload/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/post/**").hasRole("ADMIN")
                         .anyRequest().permitAll()
+                )
+                .exceptionHandling(ex -> ex
+                        // API 호출이므로 로그인 페이지 리다이렉트 대신 상태코드만 반환
+                        .authenticationEntryPoint((req, res, e) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                        .accessDeniedHandler((req, res, e) -> res.sendError(HttpServletResponse.SC_FORBIDDEN))
                 )
                 .formLogin(form -> form
                         .loginProcessingUrl("/login")

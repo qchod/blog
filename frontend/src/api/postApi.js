@@ -26,13 +26,38 @@ export const getPostList = async (lastId = 0, size = 10) => {
     return response.data;
 };
 
-export const savePost = async ({ title, content, attachments }) => {
+// 첨부파일(압축 파일)을 즉시 업로드. 반환값: { id, originalName, fileSize, ... }
+export const uploadAttachment = async (file, { onProgress, signal } = {}) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await axios.post(`${prefix}/upload/attachment`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: true,
+        signal,
+        onUploadProgress: (e) => {
+            if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+        },
+    });
+    return response.data;
+};
+
+// 아직 게시글에 연결되지 않은 첨부파일 삭제
+export const deleteAttachment = async (fileId) => {
+    await axios.delete(`${prefix}/file/${fileId}`, { withCredentials: true });
+};
+
+// 게시글 삭제 (관리자 전용)
+export const deletePost = async (id) => {
+    await axios.delete(`${prefix}/${id}`, { withCredentials: true });
+};
+
+export const getAttachmentDownloadUrl =(fileId) => `${prefix}/file/${fileId}/download`;
+
+export const savePost = async ({ title, content, attachmentIds }) => {
     const formData = new FormData();
     formData.append("title", title);
     formData.append("content", content);
-    if (attachments && attachments.length > 0) {
-        attachments.forEach(file => formData.append("attachments", file));
-    }
+    (attachmentIds ?? []).forEach(id => formData.append("attachmentIds", id));
     const response = await axios.post(`${prefix}/save`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
         withCredentials: true,

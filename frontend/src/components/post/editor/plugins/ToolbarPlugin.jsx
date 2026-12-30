@@ -22,6 +22,7 @@ import {
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {uploadImage} from '../../../../api/postApi';
 import {INSERT_IMAGE_COMMAND} from './ImagePlugin';
+import {ARCHIVE_ACCEPT} from '../../../../utils/js/fileUtil';
 
 function Divider() {
     return <div className="divider" />;
@@ -208,6 +209,7 @@ export default function ToolbarPlugin({ onAttachmentAdd }) {
             <input
                 type="file"
                 multiple
+                accept={ARCHIVE_ACCEPT}
                 ref={attachmentInputRef}
                 style={{ display: 'none' }}
                 onChange={onAttachmentAdd}

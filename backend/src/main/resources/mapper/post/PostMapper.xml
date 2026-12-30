@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
+<!--
+첨부파일 선업로드(드래그앤드롭) 지원을 위한 스키마 변경:
+ALTER TABLE post_file
+    MODIFY post_id INT NULL,
+    ADD COLUMN file_size BIGINT;
+(created_at 컬럼은 DEFAULT CURRENT_TIMESTAMP 이어야 미연결 파일 정리가 동작함)
+-->
+
 <mapper namespace="click.bcyeon.back01.restapi.post.mapper.PostMapper">
 
     <insert id="insertPost">
@@ -16,19 +24,21 @@
         </selectKey>
     </insert>
 
-    <insert id="insertPostFile">
+    <insert id="insertPostFile" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO post_file (
             post_id,
             original_name,
             saved_name,
             file_type,
-            file_url
+            file_url,
+            file_size
         ) VALUES (
             #{postId},
             #{originalName},
             #{savedName},
             #{fileType},
-            #{fileUrl}
+            #{fileUrl},
+            #{fileSize}
         )
     </insert>
 
@@ -40,9 +50,40 @@
     </select>
 
     <select id="selectPostFiles" resultType="click.bcyeon.back01.restapi.post.dto.PostFileDto">
-        SELECT id, post_id, original_name, saved_name, file_type, file_url, created_at
+        SELECT id, post_id, original_name, saved_name, file_type, file_url, file_size, created_at
         FROM post_file
         WHERE post_id = #{postId}
+    </select>
+
+    <select id="selectPostFile" resultType="click.bcyeon.back01.restapi.post.dto.PostFileDto">
+        SELECT id, post_id, original_name, saved_name, file_type, file_url, file_size, created_at
+        FROM post_file
+        WHERE id = #{id}
+    </select>
+
+    <!-- 아직 게시글에 연결되지 않은 첨부파일만 연결 -->
+    <update id="attachFilesToPost">
+        UPDATE post_file
+        SET post_id = #{postId}
+        WHERE post_id IS NULL
+          AND file_type = 'attachment'
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deletePostFile">
+        DELETE FROM post_file WHERE id = #{id}
+    </delete>
+
+    <!-- 업로드 후 24시간 동안 게시글에 연결되지 않은 첨부파일 -->
+    <select id="selectOrphanAttachments" resultType="click.bcyeon.back01.restapi.post.dto.PostFileDto">
+        SELECT id, post_id, original_name, saved_name, file_type, file_url, file_size, created_at
+        FROM post_file
+        WHERE post_id IS NULL
+          AND file_type = 'attachment'
+          AND created_at &lt; NOW() - INTERVAL 1 DAY
     </select>
 
     <delete id="deletePostFiles">
