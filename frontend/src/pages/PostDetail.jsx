@@ -53,7 +53,7 @@ export default function PostDetail({ isAdmin }) {
     const { showToast } = useToast();
 
     const handlePostDelete = async () => {
-        if (!window.confirm('Delete this post? Attachments and images will be permanently removed.')) return;
+        if (!window.confirm('Delete this post? Attachments and images will be kept on the server.')) return;
         setIsDeleting(true);
         try {
             await deletePost(id);

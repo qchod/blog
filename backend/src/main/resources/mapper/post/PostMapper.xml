@@ -6,7 +6,6 @@
 ALTER TABLE post_file
     MODIFY post_id INT NULL,
     ADD COLUMN file_size BIGINT;
-(created_at 컬럼은 DEFAULT CURRENT_TIMESTAMP 이어야 미연결 파일 정리가 동작함)
 -->
 
 <mapper namespace="click.bcyeon.back01.restapi.post.mapper.PostMapper">
@@ -75,19 +74,6 @@ ALTER TABLE post_file
 
     <delete id="deletePostFile">
         DELETE FROM post_file WHERE id = #{id}
-    </delete>
-
-    <!-- 업로드 후 24시간 동안 게시글에 연결되지 않은 첨부파일 -->
-    <select id="selectOrphanAttachments" resultType="click.bcyeon.back01.restapi.post.dto.PostFileDto">
-        SELECT id, post_id, original_name, saved_name, file_type, file_url, file_size, created_at
-        FROM post_file
-        WHERE post_id IS NULL
-          AND file_type = 'attachment'
-          AND created_at &lt; NOW() - INTERVAL 1 DAY
-    </select>
-
-    <delete id="deletePostFiles">
-        DELETE FROM post_file WHERE post_id = #{postId}
     </delete>
 
     <update id="softDeletePost">

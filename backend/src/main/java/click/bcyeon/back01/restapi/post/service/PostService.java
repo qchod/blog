@@ -79,24 +79,18 @@ public class PostService {
         return true;
     }
 
-    /** 게시글에 연결된 첨부파일만 다운로드 대상. */
+    /** 삭제되지 않은 게시글에 연결된 첨부파일만 다운로드 대상. */
     public PostFileDto getDownloadableFile(int fileId) {
         PostFileDto file = postMapper.selectPostFile(fileId);
         if (file == null || file.getPostId() == null || !"attachment".equals(file.getFileType())) {
             return null;
         }
+        if (postMapper.selectPost(file.getPostId()) == null) return null;
         return file;
     }
 
     public File getAttachmentFile(PostFileDto file) {
         return new File(attachmentPath + File.separator + file.getSavedName());
-    }
-
-    /** 업로드 후 24시간 동안 게시글에 연결되지 않은 첨부파일 정리. 정리한 개수 반환. */
-    public int cleanUpOrphanAttachments() {
-        List<PostFileDto> orphans = postMapper.selectOrphanAttachments();
-        orphans.forEach(this::removeFile);
-        return orphans.size();
     }
 
     @Transactional
@@ -154,14 +148,8 @@ public class PostService {
         return post;
     }
 
-    @Transactional
+    /** 글만 숨김 처리한다. 복구할 수 있도록 파일과 post_file 기록은 남겨둔다. */
     public void deletePost(int id) {
-        List<PostFileDto> files = postMapper.selectPostFiles(id);
-        for (PostFileDto file : files) {
-            String dir = "image".equals(file.getFileType()) ? imagePath : attachmentPath;
-            new File(dir + File.separator + file.getSavedName()).delete();
-        }
-        postMapper.deletePostFiles(id);
         postMapper.softDeletePost(id);
     }
 

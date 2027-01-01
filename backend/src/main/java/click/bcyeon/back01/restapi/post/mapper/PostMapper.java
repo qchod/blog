@@ -21,15 +21,11 @@ public interface PostMapper {
 
     List<PostFileDto> selectPostFiles(int postId);
 
-    void deletePostFiles(int postId);
-
     PostFileDto selectPostFile(int id);
 
     int attachFilesToPost(@Param("postId") int postId, @Param("ids") List<Integer> ids);
 
     void deletePostFile(int id);
-
-    List<PostFileDto> selectOrphanAttachments();
 
     void softDeletePost(int id);
 }
